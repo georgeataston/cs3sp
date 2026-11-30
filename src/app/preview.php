@@ -2,6 +2,7 @@
 require '../db.php';
 require '../session.php';
 require '../lib/url.php';
+require '../lib/image.php';
 
 if (!isset($_SESSION['id'])) {
     echo("no permission");
@@ -12,18 +13,16 @@ $rawUrl = $_GET['url'] ?? '';
 
 if ($secure) {
     try {
-        [$host, $dest] = vet_url($rawUrl);
+        $vettedUrl = vet_url($rawUrl);
     } catch (UrlRejectedException $e) {
         http_response_code(400);
-        exit($e->getMessage());
+        exit("Invalid URL");
     }
-    
-    $url = parse_url($rawUrl);
-    $port = $url['port'] ?? (strtolower($url['scheme']) === 'https' ? 443 : 80);
+
     $ch = curl_init();
     curl_setopt_array($ch, [
-        CURLOPT_URL => $rawUrl,
-        CURLOPT_RESOLVE => ["$host:$port:$dest"],
+        CURLOPT_URL => $vettedUrl['url'],
+        CURLOPT_RESOLVE => ["{$vettedUrl['host']}:{$vettedUrl['port']}:{$vettedUrl['ip']}"],
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
         CURLOPT_TIMEOUT => 5,
@@ -34,12 +33,20 @@ if ($secure) {
     $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     curl_close($ch);
 
-    if ($body == false || $status != 200) {
+    if (!is_string($body)|| $body == '' || $status != 200) {
         http_response_code(502);
         exit('Could not fetch image');
     }
 
-    echo $body;
+    try {
+        $safe = returnSafeImage($body);
+    } catch (InvalidUrlResponseException $e) {
+        http_response_code(415);
+        exit('Invalid URL response type.');
+    }
+
+    header("Content-Type: " . getImageType($safe));
+    echo $safe;
 } else {
     $data = @file_get_contents($rawUrl);
     

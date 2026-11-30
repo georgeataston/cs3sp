@@ -18,6 +18,6 @@ class UrlVettingTest extends TestCase {
 
     public function testPublicUrl(): void {
         $vet = vet_url("https://www.google.com/favicon.ico");
-        $this->assertSame("www.google.com", $vet[0]);
+        $this->assertSame("www.google.com", $vet['host']);
     }
 }
