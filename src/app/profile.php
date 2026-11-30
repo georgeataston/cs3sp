@@ -1,4 +1,6 @@
 <?php
+
+use function PHPUnit\Framework\isEmpty;
 require '../db.php';
 require '../session.php';
 
@@ -65,14 +67,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $new = trim($_POST['new'] ?? '');
             $confirm = trim($_POST['confirm'] ?? '');
 
-            if ($new !== $confirm) {
-                $_SESSION['errors']['confirm'] = "Password does not match.";
-                header("Location: /app/profile.php");
-                exit;
-            }
+            $errors = validate_new_password($new, $confirm);
 
-            if (strlen($new) < 8) {
-                $_SESSION['errors']['new'] = "Password must be greater than 7 characters.";
+            if (!empty($errors)) {
+                $_SESSION['errors'] = $errors;
                 header("Location: /app/profile.php");
                 exit;
             }

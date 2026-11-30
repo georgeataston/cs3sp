@@ -1,6 +1,7 @@
 <?php
 require '../db.php';
 require '../session.php';
+require '../lib/auth.php';
 
 if (isset($_SESSION['id'])) {
     header("Location: /app");
@@ -16,20 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pdo = get_db();
 
     if ($secure) {
-        // Do validation checks
-        $errors = [];
-
-        if (strlen($username) < 3 || strlen($username) > 16) {
-            $errors['username'] = "Username must be between 3 and 16 characters.";
-        }
-
-        if (strlen($email) > 100 || !preg_match("/^[^\s@]+@[^\s@]+\.[^\s@]+$/", $email)) {
-            $errors['email'] = "Email must be valid and be less than 100 characters.";
-        }
-
-        if (strlen($password) < 8) {
-            $errors['password'] = "Password must be greater than 7 characters.";
-        }
+        $errors = validate_register($username, $email, $password);
 
         if (empty($errors)) {
             try {

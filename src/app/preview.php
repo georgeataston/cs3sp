@@ -1,6 +1,7 @@
 <?php
 require '../db.php';
 require '../session.php';
+require '../lib/url.php';
 
 if (!isset($_SESSION['id'])) {
     echo("no permission");
@@ -10,7 +11,13 @@ if (!isset($_SESSION['id'])) {
 $rawUrl = $_GET['url'] ?? '';
 
 if ($secure) {
-    [$host, $dest] = vet_url($rawUrl);
+    try {
+        [$host, $dest] = vet_url($rawUrl);
+    } catch (UrlRejectedException $e) {
+        http_response_code(400);
+        exit($e->getMessage());
+    }
+    
     $url = parse_url($rawUrl);
     $port = $url['port'] ?? (strtolower($url['scheme']) === 'https' ? 443 : 80);
     $ch = curl_init();
@@ -42,33 +49,4 @@ if ($secure) {
     }
     
     echo $data;
-}
-
-function vet_url(string $raw): array {
-    $url = parse_url($raw);
-    if ($url === false || empty($url['scheme']) || empty($url['host'])) {
-        http_response_code(400);
-        exit("Invalid URL");
-    }
-
-    if (!in_array(strtolower($url['scheme']), ['https', 'http'], true)) {
-        http_response_code(400);
-        exit("Invalid URL Scheme");
-    }
-
-    $dests = gethostbynamel($url['host']);
-    if ($dests === false) {
-        http_response_code(400);
-        exit("Invalid URL resolution");
-    }
-
-    foreach ($dests as $dest) {
-        $public = filter_var($dest, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
-        if ($public === false) {
-            http_response_code(400);
-            exit("Invalid URL resolution");
-        }
-    }
-
-    return [$url['host'], $dests[0]];
 }
