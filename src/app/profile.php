@@ -43,6 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $old['pfp'] = $url; 
             break;
         case "update_ppic":
+            if ($secure && !hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
+        http_response_code(403); exit('Invalid CSRF token.'); }
             $statement = $pdo->prepare("UPDATE users SET profile_pic_url = ? WHERE id = ?");
             $url = trim($_POST['pfp'] ?? '');
             $result = $statement->execute([$url, $_SESSION['id']]);
@@ -148,6 +150,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </form>
             <br>
             <form method="post">
+                <input type="hidden" name="csrf" value="<?=htmlspecialchars($_SESSION['csrf'], ENT_QUOTES) ?>">
                 <div class="field">
                     <label class="label">Profile Picture URL</label>
                     <div class="control">

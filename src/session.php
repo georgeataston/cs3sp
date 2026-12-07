@@ -8,6 +8,7 @@ if ($secure) {
         'path' => '/'
     ]);
     ini_set('session.use_strict_mode', '1');
+    ini_set('display_errors', '0');
 }
 session_start();
 
@@ -16,7 +17,7 @@ if (empty($_SESSION['csrf'])) {
 }
 
 if ($secure) {
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' https: data:; style-src 'self' https://cdn.jsdelivr.net; script-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+    header("Content-Security-Policy: default-src 'self'; img-src 'self'; style-src 'self' https://cdn.jsdelivr.net; script-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
     header_remove('X-Powered-By');

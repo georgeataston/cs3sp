@@ -8,6 +8,8 @@ if (!isset($_SESSION['id'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if ($secure && !hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
+http_response_code(403); exit('Invalid CSRF token.'); }
 
     $q1 = trim($_POST['q1']) ?? "Didn't answer.";
     $q2 = trim($_POST['q2']) ?? "Didn't answer.";
@@ -107,6 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 Once you have answered, you can view everyone else's!
             </p>
             <form method="post">
+                <input type="hidden" name="csrf" value="<?=htmlspecialchars($_SESSION['csrf'], ENT_QUOTES) ?>">
                 <div class="field">
                     <label class="label">Question 1: What is the capital of France?</label>
                     <div class="control">
