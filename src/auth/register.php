@@ -9,6 +9,8 @@ if (isset($_SESSION['id'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if ($secure && !hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) { 
+http_response_code(403); exit('Invalid CSRF token.'); }
 
     $username = trim($_POST['username']) ?? '';
     $email = trim($_POST['email']) ?? '';
@@ -83,6 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 Register to test your knowledge.
             </p>
             <form method="post">
+                <input type="hidden" name="csrf" value="<?=htmlspecialchars($_SESSION['csrf'], ENT_QUOTES) ?>">
                 <div class="field">
                     <label class="label">Username</label>
                     <div class="control">
