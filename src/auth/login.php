@@ -2,6 +2,8 @@
 require '../db.php';
 require '../session.php';
 
+const DUMMY_HASH = '$2y$10$s5zkiPuysht1HRTcaCLI/uMoEWRfkwugggI0znB2KeeUX1z9hkM.G';
+
 if (isset($_SESSION['id'])) {
     header("Location: /app");
     exit;
@@ -9,7 +11,10 @@ if (isset($_SESSION['id'])) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($secure && !hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
-http_response_code(403); exit('Invalid CSRF token.'); }
+        http_response_code(403); 
+        exit('Invalid CSRF token.'); 
+    }
+
     $pdo = get_db();
 
     if ($secure) {
@@ -27,7 +32,10 @@ http_response_code(403); exit('Invalid CSRF token.'); }
         $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC);
     }
 
-    if ($row && password_verify($password, $row['password'])) {
+    $hash = $row['password'] ?? DUMMY_HASH;
+    $valid = password_verify($password, $hash);
+
+    if ($row && $valid) {
         session_regenerate_id(true);
         $_SESSION['id'] = $row['id'];
         $_SESSION['username'] = $row['username'];

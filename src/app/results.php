@@ -75,6 +75,9 @@ $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
                     <?php endforeach; ?>
                 </tbody>
             </table>
+            <a class="button is-light" href="/app/previous.php">
+                See your previous results
+            </a>
         </div>
     </section>
   </body>
