@@ -3,6 +3,7 @@
 use function PHPUnit\Framework\isEmpty;
 require '../db.php';
 require '../session.php';
+require '../lib/auth.php';
 
 if (!isset($_SESSION['id'])) {
     header("Location: /auth/login.php");
