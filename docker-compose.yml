@@ -30,6 +30,7 @@ services:
       MARIADB_PASSWORD: ${DB_PASSWORD:-student}
     volumes:
       - db_data:/var/lib/mysql
+      - ./cs3sp.sql:/docker-entrypoint-initdb.d/01-cs3sp.sql:ro
     networks:
       - app-net
     restart: unless-stopped
